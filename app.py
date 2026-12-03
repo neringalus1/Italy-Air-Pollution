@@ -8,8 +8,17 @@ st.set_page_config(
     layout="wide"
 )
 
+uploaded_file = st.sidebar.file_uploader(
+    "Upload historical data",
+    type="csv"
+)
+
+if uploaded_file is None:
+    st.info("Please upload historical_data.csv")
+    st.stop()
+
 myDataFull = pd.read_csv(
-    'dashboard_data/historical_data.csv',
+    uploaded_file,
     parse_dates=['Date']
 )
 
