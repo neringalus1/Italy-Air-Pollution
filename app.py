@@ -8,18 +8,21 @@ st.set_page_config(
     layout="wide"
 )
 
-uploaded_file = st.sidebar.file_uploader(
-    "Upload historical data",
-    type="csv"
+uploaded_files = st.sidebar.file_uploader(
+    "Upload dashboard data",
+    type="csv",
+    accept_multiple_files=True
 )
 
-if uploaded_file is None:
-    st.info("Please upload historical_data.csv")
+files = {file.name: file for file in uploaded_files}
+
+if "historical_data.csv" not in files:
+    st.info("Please upload dashboard data files")
     st.stop()
 
 myDataFull = pd.read_csv(
-    uploaded_file,
-    parse_dates=['Date']
+    files["historical_data.csv"],
+    parse_dates=["Date"]
 )
 
 st.title("Air Pollution Analysis & Forecasting in Italy")
