@@ -138,7 +138,7 @@ with tab1:
 
     st.divider()
 
-    # Historical dynamics of selected city
+     # Historical dynamics of selected city
     st.subheader("Historical API dynamics – " + myCity)
 
     fig = px.line(
@@ -149,8 +149,8 @@ with tab1:
     )
 
     st.plotly_chart(fig, use_container_width=True)
-    
-        st.divider()
+
+    st.divider()
     st.subheader("Seasonality of air pollution – " + myCity)
 
     seasonalData = analysisData.copy()
