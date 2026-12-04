@@ -4,14 +4,12 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-st.set_page_config(
-    page_title="Air Pollution in Italy",
-    layout="wide"
-)
+st.title("Air Pollution Analysis & Forecasting in Italy")
+
 st.caption(
-        "Source: World Air Quality Index (WAQI). "
-        "Cities have different data availability."
-    )
+    "Source: World Air Quality Index (WAQI). "
+    "Cities have different data availability."
+)
 
 uploaded_files = st.sidebar.file_uploader(
     "Upload dashboard data",
