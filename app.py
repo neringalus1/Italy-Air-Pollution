@@ -4,6 +4,8 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+st.title("Air Pollution Analysis & Forecasting in Italy")
+
 st.caption(
     "Source: World Air Quality Index (WAQI). "
     "Cities have different data availability."
@@ -25,8 +27,6 @@ myDataFull = pd.read_csv(
     files["historical_data.csv"],
     parse_dates=["Date"]
 )
-
-st.title("Air Pollution Analysis & Forecasting in Italy")
 
 allCities = sorted(myDataFull['City'].unique())
 
