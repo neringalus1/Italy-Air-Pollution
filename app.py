@@ -429,3 +429,59 @@ with tab1:
         use_container_width=True,
         key="dominant_pollutants_chart"
     )
+    st.divider()
+    st.subheader("Share of high pollution days")
+
+    threshold = st.slider(
+        "API threshold",
+        min_value=50,
+        max_value=150,
+        value=100,
+        step=10
+    )
+
+    highPollutionData = analysisData[
+        analysisData['City'].isin(selectedCities)
+    ].copy()
+
+    highPollutionData['High pollution'] = (
+        highPollutionData['API'] > threshold
+    )
+
+    highPollutionShare = (
+        highPollutionData.groupby('City')['High pollution']
+        .mean()
+        .mul(100)
+        .reset_index(name='Share (%)')
+        .sort_values('Share (%)', ascending=True)
+    )
+
+    fig = px.bar(
+        highPollutionShare,
+        x='Share (%)',
+        y='City',
+        orientation='h',
+        color='Share (%)',
+        color_continuous_scale='RdYlGn_r',
+        text_auto='.1f',
+        title=f'Share of days with API above {threshold}'
+    )
+
+    fig.update_traces(
+        texttemplate='%{x:.1f}%',
+        textposition='outside',
+        cliponaxis=False
+    )
+
+    fig.update_layout(
+        xaxis_title='Share of days (%)',
+        yaxis_title=None,
+        coloraxis_showscale=False,
+        height=500
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="high_pollution_chart"
+    )
