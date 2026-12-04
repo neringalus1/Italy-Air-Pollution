@@ -143,3 +143,101 @@ with tab1:
     )
 
     st.plotly_chart(fig, use_container_width=True)
+    st.divider()
+    st.subheader("Seasonality of air pollution")
+
+    seasonalData = analysisData.copy()
+
+    seasonalData['Month'] = seasonalData['Date'].dt.month
+    seasonalData['MonthName'] = seasonalData['Date'].dt.strftime('%b')
+
+    seasonalData['Season'] = seasonalData['Month'].map({
+        12: 'Winter', 1: 'Winter', 2: 'Winter',
+        3: 'Spring', 4: 'Spring', 5: 'Spring',
+        6: 'Summer', 7: 'Summer', 8: 'Summer',
+        9: 'Autumn', 10: 'Autumn', 11: 'Autumn'
+    })
+
+    selectedCity = st.selectbox(
+        "Select city for seasonality analysis",
+        ['All cities'] + sorted(seasonalData['City'].unique())
+    )
+
+    if selectedCity != 'All cities':
+        seasonalData = seasonalData[
+            seasonalData['City'] == selectedCity
+        ]
+
+    monthlyAPI = (
+        seasonalData.groupby(['Month', 'MonthName'])['API']
+        .mean()
+        .reset_index()
+        .sort_values('Month')
+    )
+
+    seasonAPI = (
+        seasonalData.groupby('Season')['API']
+        .mean()
+        .reset_index()
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        fig = px.bar(
+            monthlyAPI,
+            x='MonthName',
+            y='API',
+            color='API',
+            color_continuous_scale='RdYlGn_r',
+            text_auto='.1f',
+            title='Average API by month'
+        )
+
+        fig.update_layout(
+            xaxis_title=None,
+            yaxis_title='Average API',
+            coloraxis_showscale=False
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col2:
+        fig = px.bar(
+            seasonAPI,
+            x='Season',
+            y='API',
+            color='Season',
+            text_auto='.1f',
+            category_orders={
+                'Season': ['Winter', 'Spring', 'Summer', 'Autumn']
+            },
+            color_discrete_map={
+                'Winter': '#6495ED',
+                'Spring': '#77B77D',
+                'Summer': '#E8B84A',
+                'Autumn': '#CD853F'
+            },
+            title='Average API by season'
+        )
+
+        fig.update_layout(
+            xaxis_title=None,
+            yaxis_title='Average API',
+            showlegend=False
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    if not monthlyAPI.empty and not seasonAPI.empty:
+        highestMonth = monthlyAPI.loc[monthlyAPI['API'].idxmax()]
+        highestSeason = seasonAPI.loc[seasonAPI['API'].idxmax()]
+        lowestSeason = seasonAPI.loc[seasonAPI['API'].idxmin()]
+
+        st.markdown(
+            f"**Key findings:** The highest average API is observed "
+            f"in **{highestMonth['MonthName']}** "
+            f"({highestMonth['API']:.1f}). "
+            f"The most polluted season is **{highestSeason['Season']}**, "
+            f"while the least polluted season is **{lowestSeason['Season']}**."
+        )
