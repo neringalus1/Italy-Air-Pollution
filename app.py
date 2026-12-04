@@ -202,6 +202,12 @@ with tab1:
             coloraxis_showscale=False
         )
 
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key="monthly_api_chart"
+        )
+
     with col2:
         fig = px.bar(
             seasonAPI,
