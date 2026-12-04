@@ -361,3 +361,59 @@ with tab1:
             "Only cities with data in both selected years "
             "are included. Incomplete years may affect comparability."
         )
+    st.divider()
+    st.subheader("Dominant pollutants by city")
+
+    pollutantData = analysisData[
+        analysisData['City'].isin(selectedCities)
+    ].copy()
+
+    selectedVars = ['pm10', 'pm25', 'no2', 'o3', 'so2', 'co']
+
+    pollutantData['Dominant pollutant'] = (
+        pollutantData[selectedVars].idxmax(axis=1)
+    )
+
+    dominantPollutants = (
+        pollutantData.groupby('City')['Dominant pollutant']
+        .value_counts(normalize=True)
+        .mul(100)
+        .rename('Share (%)')
+        .reset_index()
+    )
+
+    dominantPollutants['Dominant pollutant'] = (
+        dominantPollutants['Dominant pollutant'].replace({
+            'pm25': 'PM2.5',
+            'pm10': 'PM10',
+            'no2': 'NO2',
+            'o3': 'O3',
+            'so2': 'SO2',
+            'co': 'CO'
+        })
+    )
+
+    fig = px.bar(
+        dominantPollutants,
+        x='Share (%)',
+        y='City',
+        color='Dominant pollutant',
+        orientation='h',
+        barmode='stack',
+        title='Dominant pollutants by city'
+    )
+
+    fig.update_layout(
+        xaxis_title='Share of days (%)',
+        yaxis_title=None,
+        legend_title='Pollutant',
+        height=500
+    )
+
+    fig.update_xaxes(range=[0, 100])
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="dominant_pollutants_chart"
+    )
