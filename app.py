@@ -250,7 +250,7 @@ with tab1:
             f"The most polluted season is **{highestSeason['Season']}**, "
             f"while the least polluted season is **{lowestSeason['Season']}**."
         )
-st.divider()
+    st.divider()
     st.subheader("Historical changes in air pollution")
 
     annualData = analysisData[
