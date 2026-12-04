@@ -250,3 +250,41 @@ with tab1:
             f"The most polluted season is **{highestSeason['Season']}**, "
             f"while the least polluted season is **{lowestSeason['Season']}**."
         )
+st.divider()
+    st.subheader("Historical changes in air pollution")
+
+    annualData = analysisData[
+        analysisData['City'].isin(selectedCities)
+    ].copy()
+
+    annualData['Year'] = annualData['Date'].dt.year
+
+    annualAPI = (
+        annualData.groupby(['City', 'Year'])['API']
+        .mean()
+        .reset_index()
+    )
+
+    fig = px.line(
+        annualAPI,
+        x='Year',
+        y='API',
+        color='City',
+        markers=True,
+        title='Annual average API by city'
+    )
+
+    fig.update_layout(
+        xaxis_title='Year',
+        yaxis_title='Average API',
+        legend_title='City',
+        height=450
+    )
+
+    fig.update_xaxes(dtick=1)
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="annual_api_chart"
+    )
