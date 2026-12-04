@@ -27,7 +27,6 @@ myDataFull = pd.read_csv(
 )
 
 st.title("Air Pollution Analysis & Forecasting in Italy")
-st.caption("SDG 3 & SDG 11")
 
 allCities = sorted(myDataFull['City'].unique())
 
