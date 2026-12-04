@@ -288,3 +288,76 @@ with tab1:
         use_container_width=True,
         key="annual_api_chart"
     )
+    st.divider()
+    st.subheader("Changes in air pollution by city")
+
+    changeData = annualAPI.pivot(
+        index='City',
+        columns='Year',
+        values='API'
+    ).reindex(columns=[start_year, end_year])
+
+    if start_year == end_year:
+        st.info("Select at least two different years.")
+
+    else:
+        changeData.columns = ['Start API', 'End API']
+
+        changeData = changeData.dropna()
+        changeData = changeData[changeData['Start API'] > 0]
+
+        changeData['Change (%)'] = (
+            (changeData['End API'] - changeData['Start API'])
+            / changeData['Start API'] * 100
+        )
+
+        changeData = changeData.reset_index().sort_values(
+            'Change (%)'
+        )
+
+        changeData['Direction'] = changeData['Change (%)'].apply(
+            lambda x: 'Increase' if x > 0
+            else 'Decrease' if x < 0
+            else 'No change'
+        )
+
+        fig = px.bar(
+            changeData,
+            x='Change (%)',
+            y='City',
+            color='Direction',
+            orientation='h',
+            text_auto='.1f',
+            color_discrete_map={
+                'Increase': '#D9534F',
+                'Decrease': '#2E8B57',
+                'No change': '#999999'
+            },
+            title=f'API change: {start_year}–{end_year}'
+        )
+
+        fig.add_vline(x=0, line_color='gray')
+
+        fig.update_layout(
+            yaxis_title=None,
+            xaxis_title='Change in average API (%)',
+            legend_title=None,
+            height=450
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key="api_change_chart"
+        )
+
+        st.dataframe(
+            changeData.round(2),
+            hide_index=True,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Only cities with data in both selected years "
+            "are included. Incomplete years may affect comparability."
+        )
