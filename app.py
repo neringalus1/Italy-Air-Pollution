@@ -8,6 +8,10 @@ st.set_page_config(
     page_title="Air Pollution in Italy",
     layout="wide"
 )
+    st.caption(
+        "Source: World Air Quality Index (WAQI). "
+        "Cities have different data availability."
+    )
 
 uploaded_files = st.sidebar.file_uploader(
     "Upload dashboard data",
@@ -134,10 +138,7 @@ with tab1:
 
     st.plotly_chart(fig, use_container_width=True)
 
-    st.caption(
-        "Source: World Air Quality Index (WAQI). "
-        "Cities may have different data availability."
-    )
+
 
     st.divider()
 
