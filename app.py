@@ -47,7 +47,94 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
 ])
 
 with tab1:
-    st.subheader("Historical API dynamics")
+    st.subheader("Air pollution ranking in Italy")
+
+    # Period selection
+    start_year, end_year = st.slider(
+        "Select analysis period",
+        min_value=2019,
+        max_value=2026,
+        value=(2019, 2021)
+    )
+
+    analysisData = myDataFull[
+        myDataFull['Date'].dt.year.between(
+            start_year, end_year
+        )
+    ]
+
+    # Average API by city
+    cityRanking = (
+        analysisData.groupby('City')['API']
+        .mean()
+        .sort_values(ascending=False)
+        .reset_index()
+    )
+
+    # KPI cards
+    if len(cityRanking) >= 3:
+        cols = st.columns(4)
+
+        for i in range(3):
+            cols[i].metric(
+                f"TOP {i+1} polluted city",
+                cityRanking.iloc[i]['City'],
+                f"{cityRanking.iloc[i]['API']:.2f} API",
+                delta_color="off"
+            )
+
+        cols[3].metric(
+            "Least polluted city",
+            cityRanking.iloc[-1]['City'],
+            f"{cityRanking.iloc[-1]['API']:.2f} API",
+            delta_color="off"
+        )
+
+    # City ranking chart
+    cityRanking['Category'] = 'Other cities'
+
+    cityRanking.loc[
+        cityRanking.index[:3], 'Category'
+    ] = 'TOP 3 most polluted'
+
+    cityRanking.loc[
+        cityRanking.index[-1:], 'Category'
+    ] = 'Least polluted'
+
+    fig = px.bar(
+        cityRanking,
+        x='API',
+        y='City',
+        color='Category',
+        orientation='h',
+        text_auto='.2f',
+        color_discrete_map={
+            'TOP 3 most polluted': '#D9534F',
+            'Least polluted': '#2E8B57',
+            'Other cities': '#8DA9C4'
+        },
+        title='Average API by city'
+    )
+
+    fig.update_layout(
+        yaxis={'autorange': 'reversed'},
+        xaxis_title='Average API',
+        yaxis_title=None,
+        legend_title=None,
+        height=500
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.caption(
+        "Source: World Air Quality Index (WAQI). "
+        "Cities may have different data availability."
+    )
+
+    st.divider()
+
+    # Historical dynamics of selected city
+    st.subheader("Historical API dynamics – " + myCity)
 
     fig = px.line(
         cityData,
