@@ -392,16 +392,28 @@ with tab1:
             'co': 'CO'
         })
     )
+    dominantPollutants['Rank'] = (
+        dominantPollutants.groupby('City')['Share (%)']
+        .rank(method='first', ascending=False)
+    )
 
+    dominantPollutants['Label'] = dominantPollutants.apply(
+        lambda row: f"{row['Share (%)']:.1f}%"
+        if row['Rank'] <= 2 else '',
+        axis=1
+    )
     fig = px.bar(
         dominantPollutants,
         x='Share (%)',
         y='City',
         color='Dominant pollutant',
+        text='Label',
         orientation='h',
         barmode='stack',
         title='Dominant pollutants by city'
     )
+
+    fig.update_traces(textposition='inside')
 
     fig.update_layout(
         xaxis_title='Share of days (%)',
