@@ -30,10 +30,15 @@ st.caption("SDG 3 & SDG 11")
 
 myCity = st.sidebar.selectbox(
     "Select city",
-    sorted(myDataFull['City'].unique())
+    ['All cities'] + sorted(myDataFull['City'].unique())
 )
 
-cityData = myDataFull[myDataFull['City'] == myCity]
+if myCity == 'All cities':
+    cityData = myDataFull.copy()
+else:
+    cityData = myDataFull[
+        myDataFull['City'] == myCity
+    ].copy()
 
 st.header(myCity)
 
@@ -139,14 +144,20 @@ with tab1:
     fig = px.line(
         cityData,
         x='Date',
-        y='API'
+        y='API',
+        color='City'
     )
+
+    st.plotly_chart(fig, use_container_width=True)
 
     st.plotly_chart(fig, use_container_width=True)
     st.divider()
     st.subheader("Seasonality of air pollution – " + myCity)
 
-    seasonalData = analysisData.copy()
+    if myCity != 'All cities':
+        seasonalData = seasonalData[
+            seasonalData['City'] == myCity
+        ]
 
     seasonalData['Month'] = seasonalData['Date'].dt.month
     seasonalData['MonthName'] = seasonalData['Date'].dt.strftime('%b')
