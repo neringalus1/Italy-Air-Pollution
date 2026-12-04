@@ -8,7 +8,7 @@ st.set_page_config(
     page_title="Air Pollution in Italy",
     layout="wide"
 )
-    st.caption(
+st.caption(
         "Source: World Air Quality Index (WAQI). "
         "Cities have different data availability."
     )
