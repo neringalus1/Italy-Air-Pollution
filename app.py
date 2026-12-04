@@ -144,7 +144,7 @@ with tab1:
 
     st.plotly_chart(fig, use_container_width=True)
     st.divider()
-    st.subheader("Seasonality of air pollution")
+    st.subheader("Seasonality of air pollution – " + myCity)
 
     seasonalData = analysisData.copy()
 
@@ -158,15 +158,9 @@ with tab1:
         9: 'Autumn', 10: 'Autumn', 11: 'Autumn'
     })
 
-    selectedCity = st.selectbox(
-        "Select city for seasonality analysis",
-        ['All cities'] + sorted(seasonalData['City'].unique())
-    )
-
-    if selectedCity != 'All cities':
-        seasonalData = seasonalData[
-            seasonalData['City'] == selectedCity
-        ]
+    seasonalData = seasonalData[
+    seasonalData['City'] == myCity
+]
 
     monthlyAPI = (
         seasonalData.groupby(['Month', 'MonthName'])['API']
