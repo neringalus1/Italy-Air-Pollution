@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 
 st.set_page_config(
     page_title="Air Pollution in Italy",
@@ -590,4 +591,86 @@ with tab2:
             fig,
             use_container_width=True,
             key=f"backtesting_{city}"
+        )
+with tab3:
+    st.header("Air pollution forecasting")
+
+    apiForecasts = pd.read_csv(
+        files["api_forecasts.csv"],
+        parse_dates=["ds"]
+    )
+
+    st.subheader("7-day API forecast")
+
+    for city in selectedCities:
+
+        cityHistory = myDataFull[
+            myDataFull['City'] == city
+        ].sort_values('Date')
+
+        lastDate = cityHistory['Date'].max()
+
+        cityHistory = cityHistory[
+            cityHistory['Date'] > lastDate - pd.Timedelta(days=30)
+        ]
+
+        cityForecast = apiForecasts[
+            (apiForecasts['City'] == city) &
+            (apiForecasts['ds'] > lastDate)
+        ].sort_values('ds')
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Scatter(
+            x=cityForecast['ds'],
+            y=cityForecast['yhat_upper'],
+            mode='lines',
+            line=dict(width=0),
+            showlegend=False
+        ))
+
+        fig.add_trace(go.Scatter(
+            x=cityForecast['ds'],
+            y=cityForecast['yhat_lower'],
+            mode='lines',
+            line=dict(width=0),
+            fill='tonexty',
+            fillcolor='rgba(40,120,181,0.2)',
+            name='80% prediction interval'
+        ))
+
+        fig.add_trace(go.Scatter(
+            x=cityHistory['Date'],
+            y=cityHistory['API'],
+            mode='lines+markers',
+            name='Actual API',
+            line=dict(color='gray')
+        ))
+
+        fig.add_trace(go.Scatter(
+            x=cityForecast['ds'],
+            y=cityForecast['yhat'],
+            mode='lines+markers',
+            name='Forecasted API',
+            line=dict(color='#2878B5', width=3)
+        ))
+
+        fig.add_vline(
+            x=lastDate.timestamp() * 1000,
+            line_dash='dash',
+            line_color='red'
+        )
+
+        fig.update_layout(
+            title=f'7-day API forecast – {city}',
+            xaxis_title='Date',
+            yaxis_title='API',
+            height=400,
+            legend_title=None
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key=f"api_forecast_{city}"
         )
