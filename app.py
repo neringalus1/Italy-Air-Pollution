@@ -149,15 +149,16 @@ with tab1:
     )
 
     st.plotly_chart(fig, use_container_width=True)
-
-    st.plotly_chart(fig, use_container_width=True)
-    st.divider()
+    
+        st.divider()
     st.subheader("Seasonality of air pollution – " + myCity)
+
+    seasonalData = analysisData.copy()
 
     if myCity != 'All cities':
         seasonalData = seasonalData[
             seasonalData['City'] == myCity
-        ]
+        ].copy()
 
     seasonalData['Month'] = seasonalData['Date'].dt.month
     seasonalData['MonthName'] = seasonalData['Date'].dt.strftime('%b')
@@ -168,10 +169,6 @@ with tab1:
         6: 'Summer', 7: 'Summer', 8: 'Summer',
         9: 'Autumn', 10: 'Autumn', 11: 'Autumn'
     })
-
-    seasonalData = seasonalData[
-    seasonalData['City'] == myCity
-]
 
     monthlyAPI = (
         seasonalData.groupby(['Month', 'MonthName'])['API']
@@ -204,8 +201,6 @@ with tab1:
             yaxis_title='Average API',
             coloraxis_showscale=False
         )
-
-        st.plotly_chart(fig, use_container_width=True)
 
     with col2:
         fig = px.bar(
