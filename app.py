@@ -28,17 +28,23 @@ myDataFull = pd.read_csv(
 st.title("Air Pollution Analysis & Forecasting in Italy")
 st.caption("SDG 3 & SDG 11")
 
-myCity = st.sidebar.selectbox(
-    "Select city",
-    ['All cities'] + sorted(myDataFull['City'].unique())
+allCities = sorted(myDataFull['City'].unique())
+
+selectedCities = st.sidebar.multiselect(
+    "Select cities",
+    options=allCities,
+    default=allCities
 )
 
-if myCity == 'All cities':
-    cityData = myDataFull.copy()
-else:
-    cityData = myDataFull[
-        myDataFull['City'] == myCity
-    ].copy()
+cityData = myDataFull[
+    myDataFull['City'].isin(selectedCities)
+].copy()
+
+myCity = (
+    "All cities"
+    if len(selectedCities) == len(allCities)
+    else ", ".join(selectedCities)
+)
 
 st.header(myCity)
 
@@ -153,7 +159,9 @@ with tab1:
     st.divider()
     st.subheader("Seasonality of air pollution – " + myCity)
 
-    seasonalData = analysisData.copy()
+    seasonalData = analysisData[
+        analysisData['City'].isin(selectedCities)
+    ].copy()
 
     if myCity != 'All cities':
         seasonalData = seasonalData[
