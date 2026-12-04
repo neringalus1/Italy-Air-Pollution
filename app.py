@@ -48,13 +48,10 @@ myCity = (
 
 st.header(myCity)
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3 = st.tabs([
     "Historical analysis",
     "Backtesting",
-    "API forecasting",
-    "Pollutant forecasting",
-    "Model components",
-    "Conclusions"
+    "Forecasting"
 ])
 
 with tab1:
@@ -537,3 +534,60 @@ with tab1:
         use_container_width=True,
         key="monthly_heatmap"
     )
+with tab2:
+    st.header("Backtesting")
+
+    backtesting = pd.read_csv(
+        files["backtesting.csv"],
+        parse_dates=["ds"]
+    )
+
+    st.subheader("Reality vs. forecast")
+
+    for city in selectedCities:
+
+        cityHistory = (
+            myDataFull[myDataFull['City'] == city]
+            .sort_values('Date')
+            .tail(21)
+            [['Date', 'API']]
+            .rename(columns={'Date': 'ds'})
+        )
+
+        cityBacktest = backtesting[
+            backtesting['City'] == city
+        ]
+
+        cityPlot = cityHistory.merge(
+            cityBacktest[
+                ['ds', 'API_univariate', 'API_multivariate']
+            ],
+            on='ds',
+            how='left'
+        )
+
+        fig = px.line(
+            cityPlot,
+            x='ds',
+            y=['API', 'API_univariate', 'API_multivariate'],
+            markers=True,
+            title=f'Reality vs. forecast – {city}',
+            color_discrete_map={
+                'API': 'black',
+                'API_univariate': '#2878B5',
+                'API_multivariate': '#D9534F'
+            }
+        )
+
+        fig.update_layout(
+            xaxis_title='Date',
+            yaxis_title='API',
+            legend_title=None,
+            height=350
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key=f"backtesting_{city}"
+        )
