@@ -4,8 +4,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-st.title("Air Pollution Analysis & Forecasting in Italy")
-
 st.caption(
     "Source: World Air Quality Index (WAQI). "
     "Cities have different data availability."
