@@ -163,11 +163,6 @@ with tab1:
         analysisData['City'].isin(selectedCities)
     ].copy()
 
-    if myCity != 'All cities':
-        seasonalData = seasonalData[
-            seasonalData['City'] == myCity
-        ].copy()
-
     seasonalData['Month'] = seasonalData['Date'].dt.month
     seasonalData['MonthName'] = seasonalData['Date'].dt.strftime('%b')
 
