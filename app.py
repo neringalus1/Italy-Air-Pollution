@@ -169,6 +169,7 @@ with tab1:
             y=-0.25,
             font=dict(size=10)
         )
+    )
 
     row1_col1.plotly_chart(
         fig,
