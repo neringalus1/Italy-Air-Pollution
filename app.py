@@ -387,3 +387,74 @@ with tab1:
         use_container_width=True,
         key="monthly_heatmap"
     )
+    pollutantData = cityData.copy()
+
+    selectedVars = ['pm10', 'pm25', 'no2', 'o3', 'so2', 'co']
+
+    pollutantData['Dominant pollutant'] = (
+        pollutantData[selectedVars].idxmax(axis=1)
+    )
+
+    dominantPollutants = (
+        pollutantData.groupby('City')['Dominant pollutant']
+        .value_counts(normalize=True)
+        .mul(100)
+        .rename('Share (%)')
+        .reset_index()
+    )
+
+    dominantPollutants['Dominant pollutant'] = (
+        dominantPollutants['Dominant pollutant'].replace({
+            'pm25': 'PM2.5',
+            'pm10': 'PM10',
+            'no2': 'NO2',
+            'o3': 'O3',
+            'so2': 'SO2',
+            'co': 'CO'
+        })
+    )
+
+    dominantPollutants['Rank'] = (
+        dominantPollutants.groupby('City')['Share (%)']
+        .rank(method='first', ascending=False)
+    )
+
+    dominantPollutants['Label'] = dominantPollutants.apply(
+        lambda row: f"{row['Share (%)']:.1f}%"
+        if row['Rank'] <= 2 else '',
+        axis=1
+    )
+
+    fig = px.bar(
+        dominantPollutants,
+        x='Share (%)',
+        y='City',
+        color='Dominant pollutant',
+        text='Label',
+        orientation='h',
+        barmode='stack',
+        title='Dominant pollutants by city'
+    )
+
+    fig.update_traces(textposition='inside')
+
+    fig.update_layout(
+        xaxis_title='Share of days (%)',
+        yaxis_title=None,
+        legend_title=None,
+        height=280,
+        margin=dict(l=5, r=10, t=35, b=5),
+        legend=dict(
+            orientation='h',
+            y=-0.2
+        ),
+        font=dict(size=10)
+    )
+
+    fig.update_xaxes(range=[0, 100])
+
+    row2_col3.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="dominant_pollutants_chart"
+    )
