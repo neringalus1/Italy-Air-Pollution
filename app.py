@@ -144,7 +144,11 @@ with tab1:
         title='API vidurkis pagal miestą',
         labels={'City': 'Miestas', 'API': 'API vidurkis'},
         color='API',
-        color_continuous_scale=['#C9DCE8', '#527FA3', '#24476A']
+        color_continuous_scale=[
+            '#61998D',
+            '#E8E8E8',
+            '#C17B69'
+        ]
     )
 
     fig.update_layout(
