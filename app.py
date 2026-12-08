@@ -451,7 +451,7 @@ with tab1:
             yanchor='top',
             y=-0.2,
             font=dict(size=11)
-        )
+        ),
         margin=dict(l=5, r=10, t=35, b=55),
     )
 
