@@ -10,6 +10,20 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown("""
+<style>
+    div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        flex-wrap: wrap !important;
+        height: auto !important;
+    }
+
+    div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div > div:first-child {
+        flex-wrap: wrap !important;
+        overflow: visible !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 uploaded_files = st.sidebar.file_uploader(
     "Upload dashboard data",
     type="csv",
