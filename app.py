@@ -409,7 +409,6 @@ with tab1:
         yaxis_title=None,
         legend_title=None,
         height=280,
-        margin=dict(l=5, r=10, t=35, b=5),
         legend=dict(
             orientation='h',
             y=-0.3
