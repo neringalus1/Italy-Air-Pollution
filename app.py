@@ -220,10 +220,10 @@ with tab1:
         xaxis_title=None,
         yaxis_title='API vidurkis',
         legend_title=None,
-        height=280,
+        height=300,
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        margin=dict(l=5, r=10, t=35, b=5),
+        margin=dict(l=15, r=10, t=35, b=5),
         legend=dict(
             orientation='h',
             y=-0.2
