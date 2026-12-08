@@ -109,10 +109,11 @@ with tab1:
             "Mažiausiai užterštas miestas",
             cityRanking.iloc[-1]['City'],
             f"{cityRanking.iloc[-1]['API']:.2f} API",
-            delta_color="off"
+            delta_color="off",
+            delta_arrow="off"
         )
     row1_col1, row1_col2, row1_col3 = st.columns(3)
-    row2_col1, row2_col2, row2_col3 = st.columns(3)
+    row2_col1, row2_col2 = st.columns(2)
 
     fig = px.bar(
         cityRanking,
@@ -342,52 +343,7 @@ with tab1:
             use_container_width=True,
             key="api_change_chart"
         )
-    heatmapData = cityData.copy()
-
-    heatmapData['Year'] = heatmapData['Date'].dt.year
-    heatmapData['Month'] = heatmapData['Date'].dt.month
-
-    heatmapAPI = heatmapData.pivot_table(
-        index='Year',
-        columns='Month',
-        values='API',
-        aggfunc='mean'
-    )
-
-    heatmapAPI = heatmapAPI.reindex(
-        index=range(start_year, end_year + 1),
-        columns=range(1, 13)
-    )
-
-    heatmapAPI.columns = [
-        'Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir',
-        'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Grd'
-    ]
-
-    fig = px.imshow(
-        heatmapAPI,
-        color_continuous_scale='RdYlGn_r',
-        text_auto='.1f',
-        aspect='auto',
-        title='Mėnesinis oro taršos šilumos žemėlapis',
-        labels=dict(x='Mėnuo', y='Metai', color='API')
-    )
-
-    fig.update_layout(
-        height=280,
-        xaxis_title=None,
-        yaxis_title=None,
-        margin=dict(l=5, r=10, t=35, b=5),
-        font=dict(size=10)
-    )
-
-    fig.update_yaxes(type='category')
-
-    row2_col2.plotly_chart(
-        fig,
-        use_container_width=True,
-        key="monthly_heatmap"
-    )
+    h
     pollutantData = cityData.copy()
 
     selectedVars = ['pm10', 'pm25', 'no2', 'o3', 'so2', 'co']
@@ -455,7 +411,7 @@ with tab1:
 
     fig.update_xaxes(range=[0, 100])
 
-    row2_col3.plotly_chart(
+    row2_col2.plotly_chart(
         fig,
         use_container_width=True,
         key="dominant_pollutants_chart"
