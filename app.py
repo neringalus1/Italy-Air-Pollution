@@ -1,4 +1,4 @@
-    
+        
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -161,9 +161,14 @@ with tab1:
         xaxis_title='API vidurkis',
         yaxis_title=None,
         coloraxis_showscale=False,
-        height=280,
-        margin=dict(l=5, r=10, t=35, b=5)
-    )
+        height=300,
+        margin=dict(l=15, r=15, t=40, b=65),
+        legend=dict(
+            orientation='h',
+            yanchor='top',
+            y=-0.25,
+            font=dict(size=10)
+        )
 
     row1_col1.plotly_chart(
         fig,
@@ -292,8 +297,8 @@ with tab1:
         yaxis_title='API vidurkis',
         coloraxis_showscale=False,
         showlegend=False,
-        height=230,
-        margin=dict(l=5, r=10, t=35, b=5)
+        height=250,
+        margin=dict(l=15, r=15, t=40, b=40)
     )
 
     row1_col3.plotly_chart(
@@ -428,7 +433,7 @@ with tab1:
             'CO': '#999999'
         },
         labels={'City': 'Miestas', 'Label': 'Dalis'},
-        title='Dominuojantys teršalai pagal miestą'
+        title='Teršalų struktūra pagal miestą'
     )
 
     fig.update_traces(textposition='inside')
@@ -437,13 +442,22 @@ with tab1:
         xaxis_title='Dienų dalis (%)',
         yaxis_title=None,
         legend_title=None,
-        height=280,
+        height=300,
+        xaxis_title=None,
+        margin=dict(l=15, r=15, t=40, b=65),
         legend=dict(
             orientation='h',
-            y=-0.3
-        ),
+            yanchor='top',
+            y=-0.2,
+            font=dict(size=11)
+        )
         margin=dict(l=5, r=10, t=35, b=55),
     )
+
+    fig.update_xaxes(ticksuffix="%")
+    fig.update_yaxes(dtick=1)
+    fig.update_traces(textfont_size=11)    
+
 
     fig.update_xaxes(range=[0, 100])
 
