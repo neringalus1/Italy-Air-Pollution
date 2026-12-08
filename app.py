@@ -229,7 +229,13 @@ with tab1:
             y=-0.2
         )
     )
-
+    row1_col2.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="api_dynamics"
+    )
+        
+        
     season_col1, season_col2 = row1_col3.columns([1, 2])
 
     season_col1.markdown("Sezoniškumas")
