@@ -541,9 +541,9 @@ with tab2:
 
     st.subheader("Reality vs. forecast")
 
-    for city in selectedCities:
-    if city not in backtesting['City'].unique():
-        continue
+        for city in selectedCities:
+        if city not in backtesting['City'].unique():
+            continue
 
         cityHistory = (
             myDataFull[myDataFull['City'] == city]
