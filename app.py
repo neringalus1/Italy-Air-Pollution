@@ -343,7 +343,6 @@ with tab1:
             use_container_width=True,
             key="api_change_chart"
         )
-    h
     pollutantData = cityData.copy()
 
     selectedVars = ['pm10', 'pm25', 'no2', 'o3', 'so2', 'co']
