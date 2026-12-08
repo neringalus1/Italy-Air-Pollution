@@ -599,8 +599,8 @@ with tab3:
     st.subheader("7-day API forecast")
 
     for city in selectedCities:
-    if city not in apiForecasts['City'].unique():
-        continue
+        if city not in apiForecasts['City'].unique():
+            continue
 
         cityHistory = myDataFull[
             myDataFull['City'] == city
