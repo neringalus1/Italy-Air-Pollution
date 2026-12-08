@@ -314,7 +314,7 @@ with tab1:
         yaxis_title='API vidurkis',
         coloraxis_showscale=False,
         showlegend=False,
-        height=250,
+        height=240,
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         margin=dict(l=15, r=15, t=40, b=40)
