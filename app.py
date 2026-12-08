@@ -247,77 +247,82 @@ with tab1:
         label_visibility="collapsed"
     )
 
-    seasonalData = cityData.copy()
-
+        seasonalData = cityData.copy()
+    seasonalData['Year'] = seasonalData['Date'].dt.year
     seasonalData['Month'] = seasonalData['Date'].dt.month
-
-    seasonalData['MonthName'] = (
-        seasonalData['Month'].map(dict(enumerate(['Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir', 'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Grd'], 1)))
-    )
-
-    seasonalData['Season'] = seasonalData['Month'].map({
-        12: 'Žiema', 1: 'Žiema', 2: 'Žiema',
-        3: 'Pavasaris', 4: 'Pavasaris', 5: 'Pavasaris',
-        6: 'Vasara', 7: 'Vasara', 8: 'Vasara',
-        9: 'Ruduo', 10: 'Ruduo', 11: 'Ruduo'
-    })
 
     if seasonality == 'Mėnesiais':
 
-        seasonalAPI = (
-            seasonalData.groupby(['Month', 'MonthName'])['API']
-            .mean()
-            .reset_index()
-            .sort_values('Month')
+        heatmapAPI = seasonalData.pivot_table(
+            index='Year',
+            columns='Month',
+            values='API',
+            aggfunc='mean'
+        ).reindex(
+            index=range(start_year, end_year + 1),
+            columns=range(1, 13)
         )
 
-        fig = px.bar(
-            seasonalAPI,
-            x='MonthName',
-            y='API',
-            color='API',
-            color_continuous_scale=['#C9DCE8', '#527FA3', '#24476A'],
-            text_auto='.1f',
-            labels={'MonthName': 'Mėnuo', 'API': 'API vidurkis'},
-            title='API vidurkis pagal mėnesį'
-        )
+        heatmapAPI.columns = [
+            'Sau', 'Vas', 'Kov', 'Bal',
+            'Geg', 'Bir', 'Lie', 'Rgp',
+            'Rgs', 'Spa', 'Lap', 'Grd'
+        ]
 
     else:
 
-        seasonalAPI = (
-            seasonalData.groupby('Season')['API']
-            .mean()
-            .reset_index()
+        seasonalData['Season'] = seasonalData['Month'].map({
+            12: 'Žiema', 1: 'Žiema', 2: 'Žiema',
+            3: 'Pavasaris', 4: 'Pavasaris', 5: 'Pavasaris',
+            6: 'Vasara', 7: 'Vasara', 8: 'Vasara',
+            9: 'Ruduo', 10: 'Ruduo', 11: 'Ruduo'
+        })
+
+        heatmapAPI = seasonalData.pivot_table(
+            index='Year',
+            columns='Season',
+            values='API',
+            aggfunc='mean'
+        ).reindex(
+            index=range(start_year, end_year + 1),
+            columns=['Žiema', 'Pavasaris', 'Vasara', 'Ruduo']
         )
 
-        fig = px.bar(
-            seasonalAPI,
-            x='Season',
-            y='API',
-            color='Season',
-            text_auto='.1f',
-            category_orders={
-                'Season': ['Žiema', 'Pavasaris', 'Vasara', 'Ruduo']
-            },
-            color_discrete_map={
-                'Žiema': '#24476A',
-                'Pavasaris': '#91B1CA',
-                'Vasara': '#D6B77D',
-                'Ruduo': '#527FA3'
-            },
-            labels={'Season': 'Metų laikas', 'API': 'API vidurkis'},
-            title='API vidurkis pagal metų laiką'
-        )
+    fig = px.imshow(
+        heatmapAPI,
+        text_auto='.1f',
+        aspect='auto',
+        color_continuous_scale=[
+            '#61998D',
+            '#B5CEC6',
+            '#F0F0F0',
+            '#D9B3A7',
+            '#C17B69'
+        ],
+        title='Oro taršos sezoniškumas',
+        labels={'color': 'API vidurkis'}
+    )
 
     fig.update_layout(
         xaxis_title=None,
-        yaxis_title='API vidurkis',
+        yaxis_title=None,
         coloraxis_showscale=False,
-        showlegend=False,
         height=245,
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        margin=dict(l=15, r=15, t=40, b=40)
+        margin=dict(l=15, r=15, t=40, b=30),
+        font=dict(size=10)
+    )
+
+    fig.update_yaxes(
+        type='category',
+        autorange='reversed'
+    )
+
+    row1_col3.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="seasonality_chart"
     )
 
     row1_col3.plotly_chart(
