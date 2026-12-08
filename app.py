@@ -247,7 +247,7 @@ with tab1:
         label_visibility="collapsed"
     )
 
-        seasonalData = cityData.copy()
+    seasonalData = cityData.copy()
     seasonalData['Year'] = seasonalData['Date'].dt.year
     seasonalData['Month'] = seasonalData['Date'].dt.month
 
