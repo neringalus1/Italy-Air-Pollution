@@ -49,8 +49,6 @@ myCity = (
     else ", ".join(selectedCities)
 )
 
-st.header(myCity)
-
 tab1, tab2, tab3 = st.tabs([
     "Historical analysis",
     "Backtesting",
@@ -119,3 +117,31 @@ with tab1:
         )
     row1_col1, row1_col2, row1_col3 = st.columns(3)
     row2_col1, row2_col2, row2_col3 = st.columns(3)
+
+ with row1_col1:
+
+        fig = px.bar(
+            cityRanking,
+            x='API',
+            y='City',
+            orientation='h',
+            text_auto='.1f',
+            title='Average API by city',
+            color='API',
+            color_continuous_scale='RdYlGn_r'
+        )
+
+        fig.update_layout(
+            yaxis={'autorange': 'reversed'},
+            xaxis_title='Average API',
+            yaxis_title=None,
+            coloraxis_showscale=False,
+            height=280,
+            margin=dict(l=5, r=10, t=35, b=5)
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key="city_ranking"
+        )
