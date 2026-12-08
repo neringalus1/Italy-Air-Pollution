@@ -120,7 +120,7 @@ with tab1:
 
  with row1_col1:
 
-     fig = px.bar(
+    fig = px.bar(
         cityRanking,
         x='API',
         y='City',
