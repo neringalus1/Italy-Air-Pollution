@@ -20,12 +20,10 @@ st.markdown("""
         flex-wrap: wrap !important;
         overflow: visible !important;
     }
-        div[data-testid="stPlotlyChart"] {
-        border: 1px solid #D6E0E8;
+    div[data-testid="stPlotlyChart"] {
+        outline: 1px solid #D6E0E8;
+        outline-offset: 0px;
         border-radius: 8px;
-        padding: 10px;
-        background-color: #FFFFFF;
-        box-sizing: border-box;
     }
 </style>
 """, unsafe_allow_html=True)
