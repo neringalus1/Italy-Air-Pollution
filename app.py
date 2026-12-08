@@ -71,11 +71,16 @@ with tab1:
     col1, col2, col3 = st.columns([2, 2, 1])
 
     with col1:
-        selectedCities = st.multiselect(
-            "Pasirinkti miestai",
-            options=sorted(myDataFull['City'].unique()),
-            default=sorted(myDataFull['City'].unique()),
-            key="historical_cities"
+        with st.expander("Pasirinkti miestus"):
+            selectedCities = st.multiselect(
+                "Miestai",
+                options=allCities,
+                default=allCities,
+                key="historical_cities"
+            )
+
+        st.caption(
+            f"Pasirinkta miestų: {len(selectedCities)} iš {len(allCities)}"
         )
 
     with col2:
