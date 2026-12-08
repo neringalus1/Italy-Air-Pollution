@@ -270,3 +270,74 @@ with tab1:
         use_container_width=True,
         key="seasonality_chart"
     )
+    annualData = cityData.copy()
+    annualData['Year'] = annualData['Date'].dt.year
+
+    annualAPI = (
+        annualData.groupby(['City', 'Year'])['API']
+        .mean()
+        .reset_index()
+    )
+
+    if start_year == end_year:
+
+        row2_col1.info("Select at least two different years.")
+
+    else:
+
+        changeData = annualAPI.pivot(
+            index='City',
+            columns='Year',
+            values='API'
+        ).reindex(columns=[start_year, end_year])
+
+        changeData.columns = ['Start API', 'End API']
+
+        changeData = changeData.dropna()
+        changeData = changeData[changeData['Start API'] > 0]
+
+        changeData['Change (%)'] = (
+            (changeData['End API'] - changeData['Start API'])
+            / changeData['Start API'] * 100
+        )
+
+        changeData = changeData.reset_index().sort_values(
+            'Change (%)'
+        )
+
+        changeData['Direction'] = changeData['Change (%)'].apply(
+            lambda x: 'Increase' if x > 0
+            else 'Decrease' if x < 0
+            else 'No change'
+        )
+
+        fig = px.bar(
+            changeData,
+            x='Change (%)',
+            y='City',
+            color='Direction',
+            orientation='h',
+            text_auto='.1f',
+            color_discrete_map={
+                'Increase': '#D9534F',
+                'Decrease': '#2E8B57',
+                'No change': '#999999'
+            },
+            title=f'API change: {start_year}–{end_year}'
+        )
+
+        fig.add_vline(x=0, line_color='gray')
+
+        fig.update_layout(
+            yaxis_title=None,
+            xaxis_title='Change (%)',
+            showlegend=False,
+            height=280,
+            margin=dict(l=5, r=10, t=35, b=5)
+        )
+
+        row2_col1.plotly_chart(
+            fig,
+            use_container_width=True,
+            key="api_change_chart"
+        )
