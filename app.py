@@ -325,11 +325,6 @@ with tab1:
         key="seasonality_chart"
     )
 
-    row1_col3.plotly_chart(
-        fig,
-        use_container_width=True,
-        key="seasonality_chart"
-    )
     annualData = cityData.copy()
     annualData['Year'] = annualData['Date'].dt.year
 
