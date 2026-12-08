@@ -189,3 +189,84 @@ with tab1:
         use_container_width=True,
         key="api_dynamics"
     )
+    seasonality = row1_col3.radio(
+        "Seasonality",
+        ["Monthly", "Seasonal"],
+        horizontal=True,
+        key="seasonality_filter"
+    )
+
+    seasonalData = cityData.copy()
+
+    seasonalData['Month'] = seasonalData['Date'].dt.month
+
+    seasonalData['MonthName'] = (
+        seasonalData['Date'].dt.strftime('%b')
+    )
+
+    seasonalData['Season'] = seasonalData['Month'].map({
+        12: 'Winter', 1: 'Winter', 2: 'Winter',
+        3: 'Spring', 4: 'Spring', 5: 'Spring',
+        6: 'Summer', 7: 'Summer', 8: 'Summer',
+        9: 'Autumn', 10: 'Autumn', 11: 'Autumn'
+    })
+
+    if seasonality == 'Monthly':
+
+        seasonalAPI = (
+            seasonalData.groupby(['Month', 'MonthName'])['API']
+            .mean()
+            .reset_index()
+            .sort_values('Month')
+        )
+
+        fig = px.bar(
+            seasonalAPI,
+            x='MonthName',
+            y='API',
+            color='API',
+            color_continuous_scale='RdYlGn_r',
+            text_auto='.1f',
+            title='Average API by month'
+        )
+
+    else:
+
+        seasonalAPI = (
+            seasonalData.groupby('Season')['API']
+            .mean()
+            .reset_index()
+        )
+
+        fig = px.bar(
+            seasonalAPI,
+            x='Season',
+            y='API',
+            color='Season',
+            text_auto='.1f',
+            category_orders={
+                'Season': ['Winter', 'Spring', 'Summer', 'Autumn']
+            },
+            color_discrete_map={
+                'Winter': '#6495ED',
+                'Spring': '#77B77D',
+                'Summer': '#E8B84A',
+                'Autumn': '#CD853F'
+            },
+            title='Average API by season'
+        )
+
+    fig.update_layout(
+        xaxis_title=None,
+        yaxis_title='Average API',
+        coloraxis_showscale=False,
+        showlegend=False,
+        height=230,
+        margin=dict(l=5, r=10, t=35, b=5)
+    )
+
+    row1_col3.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="seasonality_chart"
+    )
