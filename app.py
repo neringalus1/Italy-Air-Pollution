@@ -539,10 +539,10 @@ with tab2:
         parse_dates=["ds"]
     )
 
-    st.subheader("Reality vs. forecast")
+ st.subheader("Reality vs. forecast")
 
     for city in selectedCities:
-    if city not in backtesting['City'].unique():
+        if city not in backtesting['City'].unique():
             continue
 
         cityHistory = (
