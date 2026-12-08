@@ -120,28 +120,28 @@ with tab1:
 
  with row1_col1:
 
-        fig = px.bar(
-            cityRanking,
-            x='API',
-            y='City',
-            orientation='h',
-            text_auto='.1f',
-            title='Average API by city',
-            color='API',
-            color_continuous_scale='RdYlGn_r'
-        )
+     fig = px.bar(
+        cityRanking,
+        x='API',
+        y='City',
+        orientation='h',
+        text_auto='.1f',
+        title='Average API by city',
+        color='API',
+        color_continuous_scale='RdYlGn_r'
+    )
 
-        fig.update_layout(
-            yaxis={'autorange': 'reversed'},
-            xaxis_title='Average API',
-            yaxis_title=None,
-            coloraxis_showscale=False,
-            height=280,
-            margin=dict(l=5, r=10, t=35, b=5)
-        )
+    fig.update_layout(
+        yaxis={'autorange': 'reversed'},
+        xaxis_title='Average API',
+        yaxis_title=None,
+        coloraxis_showscale=False,
+        height=280,
+        margin=dict(l=5, r=10, t=35, b=5)
+    )
 
-        st.plotly_chart(
-            fig,
-            use_container_width=True,
-            key="city_ranking"
-        )
+    row1_col1.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="city_ranking"
+    )
