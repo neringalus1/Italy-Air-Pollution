@@ -72,9 +72,8 @@ myCity = (
     else ", ".join(selectedCities)
 )
 
-tab1, tab2, tab3 = st.tabs([
+tab1, tab3 = st.tabs([
     "Istorinė analizė",
-    "Modelių testavimas",
     "Prognozavimas"
 ])
 
@@ -488,3 +487,140 @@ with tab1:
         use_container_width=True,
         key="dominant_pollutants_chart"
     )
+with tab3:
+
+    if "api_forecasts.csv" not in files:
+        st.info("Įkelkite prognozavimo duomenis.")
+    else:
+
+        apiForecasts = pd.read_csv(
+            files["api_forecasts.csv"],
+            parse_dates=["ds"]
+        )
+
+        forecastCities = sorted(apiForecasts['City'].unique())
+
+        selectedForecastCities = st.multiselect(
+            "Pasirinkti prognozuojamus miestus",
+            options=forecastCities,
+            default=forecastCities,
+            key="forecast_cities"
+        )
+
+        st.subheader("7 dienų oro taršos prognozė")
+
+        for i, city in enumerate(selectedForecastCities):
+
+            if i % 3 == 0:
+                cols = st.columns(3)
+
+            cityHistory = myDataFull[
+                myDataFull['City'] == city
+            ].sort_values('Date')
+
+            lastDate = cityHistory['Date'].max()
+
+            cityHistory = cityHistory[
+                cityHistory['Date'] >
+                lastDate - pd.Timedelta(days=30)
+            ]
+
+            cityForecast = apiForecasts[
+                (apiForecasts['City'] == city) &
+                (apiForecasts['ds'] > lastDate)
+            ].sort_values('ds')
+
+            fig = go.Figure()
+
+            fig.add_trace(go.Scatter(
+                x=cityForecast['ds'],
+                y=cityForecast['yhat_upper'],
+                mode='lines',
+                line=dict(width=0),
+                showlegend=False
+            ))
+
+            fig.add_trace(go.Scatter(
+                x=cityForecast['ds'],
+                y=cityForecast['yhat_lower'],
+                mode='lines',
+                line=dict(width=0),
+                fill='tonexty',
+                fillcolor='rgba(82,127,163,0.2)',
+                name='80 % prognozavimo intervalas'
+            ))
+
+            fig.add_trace(go.Scatter(
+                x=cityHistory['Date'],
+                y=cityHistory['API'],
+                mode='lines+markers',
+                name='Faktinės reikšmės',
+                line=dict(color='#999999')
+            ))
+
+            fig.add_trace(go.Scatter(
+                x=cityForecast['ds'],
+                y=cityForecast['yhat'],
+                mode='lines+markers',
+                name='Prognozė',
+                line=dict(color='#24476A', width=3)
+            ))
+
+            fig.add_vline(
+                x=lastDate.timestamp()*1000,
+                line_dash='dash',
+                line_color='#C17B69'
+            )
+
+            fig.update_layout(
+                title=city,
+                height=320,
+                xaxis_title=None,
+                yaxis_title='API',
+                paper_bgcolor='#FFFFFF',
+                plot_bgcolor='#FFFFFF',
+                margin=dict(l=15, r=15, t=40, b=65),
+                legend=dict(
+                    orientation='h',
+                    yanchor='top',
+                    y=-0.2,
+                    font=dict(size=10)
+                )
+            )
+
+            cols[i % 3].plotly_chart(
+                fig,
+                use_container_width=True,
+                key=f"api_forecast_{city}"
+            )
+
+        st.caption(
+            "Prognozės sudarytos septynioms dienoms "
+            "nuo paskutinės turimos faktinių duomenų datos."
+        )
+
+    # Modelių tikslumo vertinimas
+
+    if "forecasting_errors.csv" in files:
+
+        with st.expander("Modelių prognozavimo tikslumo vertinimas"):
+
+            errorsTable = pd.read_csv(
+                files["forecasting_errors.csv"]
+            )
+
+            errorsTable = errorsTable.rename(columns={
+                'City': 'Miestas',
+                'Method': 'Metodas'
+            })
+
+            errorsTable['Metodas'] = errorsTable['Metodas'].replace({
+                'API_univariate': 'Vienmatis',
+                'API_multivariate': 'Daugiamatis'
+            })
+
+            st.dataframe(
+                errorsTable.round(2),
+                use_container_width=True,
+                hide_index=True
+            )
