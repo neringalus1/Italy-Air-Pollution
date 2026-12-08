@@ -143,3 +143,49 @@ with tab1:
         use_container_width=True,
         key="city_ranking"
     )
+    frequency = {
+        'Monthly': 'M',
+        'Quarterly': 'Q',
+        'Yearly': 'Y'
+    }[aggregation]
+
+    dynamicsData = cityData.copy()
+
+    dynamicsData['Period'] = (
+        dynamicsData['Date']
+        .dt.to_period(frequency)
+        .dt.to_timestamp()
+    )
+
+    dynamicsAPI = (
+        dynamicsData.groupby(['City', 'Period'])['API']
+        .mean()
+        .reset_index()
+    )
+
+    fig = px.line(
+        dynamicsAPI,
+        x='Period',
+        y='API',
+        color='City',
+        markers=True,
+        title=f'{aggregation} API dynamics'
+    )
+
+    fig.update_layout(
+        xaxis_title=None,
+        yaxis_title='Average API',
+        legend_title=None,
+        height=280,
+        margin=dict(l=5, r=10, t=35, b=5),
+        legend=dict(
+            orientation='h',
+            y=-0.2
+        )
+    )
+
+    row1_col2.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="api_dynamics"
+    )
