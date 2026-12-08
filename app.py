@@ -1,4 +1,4 @@
-
+    
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -124,7 +124,7 @@ with tab1:
         title='API vidurkis pagal miestą',
         labels={'City': 'Miestas', 'API': 'API vidurkis'},
         color='API',
-        color_continuous_scale='RdYlGn_r'
+        color_continuous_scale=['#C9DCE8', '#527FA3', '#24476A']
     )
 
     fig.update_layout(
@@ -167,7 +167,8 @@ with tab1:
         y='API',
         color='City',
         labels={'City': 'Miestas', 'Period': 'Laikotarpis', 'API': 'API vidurkis'},
-        markers=True,
+        markers=False,
+        color_discrete_sequence=px.colors.qualitative.Safe,
         title=f'API dinamika ({aggregation.lower()})'
     )
 
@@ -224,7 +225,7 @@ with tab1:
             x='MonthName',
             y='API',
             color='API',
-            color_continuous_scale='RdYlGn_r',
+            color_continuous_scale=['#C9DCE8', '#527FA3', '#24476A'],
             text_auto='.1f',
             labels={'MonthName': 'Mėnuo', 'API': 'API vidurkis'},
             title='API vidurkis pagal mėnesį'
@@ -248,10 +249,10 @@ with tab1:
                 'Season': ['Žiema', 'Pavasaris', 'Vasara', 'Ruduo']
             },
             color_discrete_map={
-                'Žiema': '#6495ED',
-                'Pavasaris': '#77B77D',
-                'Vasara': '#E8B84A',
-                'Ruduo': '#CD853F'
+                'Žiema': '#24476A',
+                'Pavasaris': '#91B1CA',
+                'Vasara': '#D6B77D',
+                'Ruduo': '#527FA3'
             },
             labels={'Season': 'Metų laikas', 'API': 'API vidurkis'},
             title='API vidurkis pagal metų laiką'
@@ -320,8 +321,8 @@ with tab1:
             orientation='h',
             text_auto='.1f',
             color_discrete_map={
-                'Didėjimas': '#D9534F',
-                'Mažėjimas': '#2E8B57',
+                'Didėjimas': '#C17B69',
+                'Mažėjimas': '#61998D',
                 'Nepakito': '#999999'
             },
             labels={'City': 'Miestas', 'Direction': 'Kryptis'},
@@ -389,6 +390,14 @@ with tab1:
         text='Label',
         orientation='h',
         barmode='stack',
+        color_discrete_map={
+            'PM2.5': '#24476A',
+            'PM10': '#D6B77D',
+            'O3': '#91B1CA',
+            'NO2': '#C17B69',
+            'SO2': '#61998D',
+            'CO': '#999999'
+        },
         labels={'City': 'Miestas', 'Label': 'Dalis'},
         title='Dominuojantys teršalai pagal miestą'
     )
@@ -403,9 +412,9 @@ with tab1:
         margin=dict(l=5, r=10, t=35, b=5),
         legend=dict(
             orientation='h',
-            y=-0.2
+            y=-0.3
         ),
-        font=dict(size=10)
+        margin=dict(l=5, r=10, t=35, b=55),
     )
 
     fig.update_xaxes(range=[0, 100])
