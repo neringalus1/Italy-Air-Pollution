@@ -170,6 +170,8 @@ with tab1:
         coloraxis_showscale=False,
         height=300,
         margin=dict(l=15, r=15, t=40, b=65),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         legend=dict(
             orientation='h',
             yanchor='top',
@@ -219,6 +221,8 @@ with tab1:
         yaxis_title='API vidurkis',
         legend_title=None,
         height=280,
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         margin=dict(l=5, r=10, t=35, b=5),
         legend=dict(
             orientation='h',
@@ -306,6 +310,8 @@ with tab1:
         coloraxis_showscale=False,
         showlegend=False,
         height=250,
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         margin=dict(l=15, r=15, t=40, b=40)
     )
 
@@ -378,6 +384,8 @@ with tab1:
             xaxis_title='Pokytis (%)',
             showlegend=False,
             height=280,
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
             margin=dict(l=5, r=10, t=35, b=5)
         )
 
@@ -450,6 +458,8 @@ with tab1:
         xaxis_title=None,
         yaxis_title=None,
         legend_title=None,
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         height=300,
         margin=dict(l=15, r=15, t=40, b=65),
         legend=dict(
