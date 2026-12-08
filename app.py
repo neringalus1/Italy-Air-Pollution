@@ -440,11 +440,10 @@ with tab1:
     fig.update_traces(textposition='inside')
 
     fig.update_layout(
-        xaxis_title='Dienų dalis (%)',
+        xaxis_title=None,
         yaxis_title=None,
         legend_title=None,
         height=300,
-        xaxis_title=None,
         margin=dict(l=15, r=15, t=40, b=65),
         legend=dict(
             orientation='h',
@@ -452,10 +451,10 @@ with tab1:
             y=-0.2,
             font=dict(size=11)
         ),
-        margin=dict(l=5, r=10, t=35, b=55),
+        font=dict(size=11)
     )
 
-    fig.update_xaxes(ticksuffix="%")
+    fig.update_xaxes(range=[0, 100], ticksuffix="%")
     fig.update_yaxes(dtick=1)
     fig.update_traces(textfont_size=11)    
 
