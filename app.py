@@ -539,7 +539,7 @@ with tab2:
         parse_dates=["ds"]
     )
 
- st.subheader("Reality vs. forecast")
+    st.subheader("Reality vs. forecast")
 
     for city in selectedCities:
         if city not in backtesting['City'].unique():
@@ -558,9 +558,7 @@ with tab2:
         ]
 
         cityPlot = cityHistory.merge(
-            cityBacktest[
-                ['ds', 'API_univariate', 'API_multivariate']
-            ],
+            cityBacktest[['ds', 'API_univariate', 'API_multivariate']],
             on='ds',
             how='left'
         )
