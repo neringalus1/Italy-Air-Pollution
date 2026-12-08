@@ -133,7 +133,8 @@ with tab1:
                 f"TOP {i+1} pagal taršą",
                 cityRanking.iloc[i]['City'],
                 f"{cityRanking.iloc[i]['API']:.2f} API",
-                delta_color="off"
+                delta_color="off",
+                delta_arrow="off"
             )
 
         cols[3].metric(
