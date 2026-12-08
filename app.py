@@ -351,10 +351,6 @@ with tab1:
             use_container_width=True
         )
 
-        st.caption(
-            "Only cities with data in both selected years "
-            "are included. Incomplete years may affect comparability."
-        )
     st.divider()
     st.subheader("Dominant pollutants by city")
 
