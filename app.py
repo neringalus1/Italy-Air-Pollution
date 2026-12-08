@@ -341,3 +341,49 @@ with tab1:
             use_container_width=True,
             key="api_change_chart"
         )
+    heatmapData = cityData.copy()
+
+    heatmapData['Year'] = heatmapData['Date'].dt.year
+    heatmapData['Month'] = heatmapData['Date'].dt.month
+
+    heatmapAPI = heatmapData.pivot_table(
+        index='Year',
+        columns='Month',
+        values='API',
+        aggfunc='mean'
+    )
+
+    heatmapAPI = heatmapAPI.reindex(
+        index=range(start_year, end_year + 1),
+        columns=range(1, 13)
+    )
+
+    heatmapAPI.columns = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ]
+
+    fig = px.imshow(
+        heatmapAPI,
+        color_continuous_scale='RdYlGn_r',
+        text_auto='.1f',
+        aspect='auto',
+        title='Monthly air pollution heatmap',
+        labels=dict(color='API')
+    )
+
+    fig.update_layout(
+        height=280,
+        xaxis_title=None,
+        yaxis_title=None,
+        margin=dict(l=5, r=10, t=35, b=5),
+        font=dict(size=10)
+    )
+
+    fig.update_yaxes(type='category')
+
+    row2_col2.plotly_chart(
+        fig,
+        use_container_width=True,
+        key="monthly_heatmap"
+    )
