@@ -21,9 +21,16 @@ st.markdown("""
         overflow: visible !important;
     }
     div[data-testid="stPlotlyChart"] {
-        outline: 1px solid #D6E0E8;
-        outline-offset: 0px;
-        border-radius: 8px;
+        background-color: #FFFFFF;
+        border-radius: 10px;
+        box-shadow: 0 0 0 1px #D6E0E8;
+    }
+
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border-radius: 10px;
+        padding: 12px;
+        box-shadow: 0 0 0 1px #D6E0E8;
     }
 </style>
 """, unsafe_allow_html=True)
