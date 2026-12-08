@@ -4,14 +4,10 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-st.title("Air Pollution Analysis & Forecasting in Italy")
+st.title("Oro taršos Italijos miestuose analizė ir prognozės")
 st.set_page_config(
-    page_title="Air Pollution in Italy",
+    page_title="Oro tarša Italijoje",
     layout="wide"
-)
-st.caption(
-    "Source: World Air Quality Index (WAQI). "
-    "Cities have different data availability."
 )
 
 uploaded_files = st.sidebar.file_uploader(
@@ -44,15 +40,15 @@ cityData = myDataFull[
 ].copy()
 
 myCity = (
-    "All cities"
+    "Visi miestai"
     if len(selectedCities) == len(allCities)
     else ", ".join(selectedCities)
 )
 
 tab1, tab2, tab3 = st.tabs([
-    "Historical analysis",
-    "Backtesting",
-    "Forecasting"
+    "Istorinė analizė",
+    "Modelių testavimas",
+    "Prognozavimas"
 ])
 
 with tab1:
@@ -61,7 +57,7 @@ with tab1:
 
     with col1:
         selectedCities = st.multiselect(
-            "Selected cities",
+            "Pasirinkti miestai",
             options=sorted(myDataFull['City'].unique()),
             default=sorted(myDataFull['City'].unique()),
             key="historical_cities"
@@ -69,7 +65,7 @@ with tab1:
 
     with col2:
         start_year, end_year = st.slider(
-            "Analysis period",
+            "Analizuojamas laikotarpis",
             min_value=2019,
             max_value=2026,
             value=(2019, 2021)
@@ -77,8 +73,8 @@ with tab1:
 
     with col3:
         aggregation = st.selectbox(
-            "Aggregation",
-            ["Monthly", "Quarterly", "Yearly"]
+            "Duomenų detalumas",
+            ["Mėnesiais", "Ketvirčiais", "Metais"]
         )
 
     analysisData = myDataFull[
@@ -103,14 +99,14 @@ with tab1:
 
         for i in range(3):
             cols[i].metric(
-                f"TOP {i+1} polluted city",
+                f"TOP {i+1} pagal taršą",
                 cityRanking.iloc[i]['City'],
                 f"{cityRanking.iloc[i]['API']:.2f} API",
                 delta_color="off"
             )
 
         cols[3].metric(
-            "Least polluted city",
+            "Mažiausiai užterštas miestas",
             cityRanking.iloc[-1]['City'],
             f"{cityRanking.iloc[-1]['API']:.2f} API",
             delta_color="off"
@@ -124,14 +120,15 @@ with tab1:
         y='City',
         orientation='h',
         text_auto='.1f',
-        title='Average API by city',
+        title='API vidurkis pagal miestą',
+        labels={'City': 'Miestas', 'API': 'API vidurkis'},
         color='API',
         color_continuous_scale='RdYlGn_r'
     )
 
     fig.update_layout(
         yaxis={'autorange': 'reversed'},
-        xaxis_title='Average API',
+        xaxis_title='API vidurkis',
         yaxis_title=None,
         coloraxis_showscale=False,
         height=280,
@@ -144,9 +141,9 @@ with tab1:
         key="city_ranking"
     )
     frequency = {
-        'Monthly': 'M',
-        'Quarterly': 'Q',
-        'Yearly': 'Y'
+        'Mėnesiais': 'M',
+        'Ketvirčiais': 'Q',
+        'Metais': 'Y'
     }[aggregation]
 
     dynamicsData = cityData.copy()
@@ -168,13 +165,14 @@ with tab1:
         x='Period',
         y='API',
         color='City',
+        labels={'City': 'Miestas', 'Period': 'Laikotarpis', 'API': 'API vidurkis'},
         markers=True,
-        title=f'{aggregation} API dynamics'
+        title=f'API dinamika ({aggregation.lower()})'
     )
 
     fig.update_layout(
         xaxis_title=None,
-        yaxis_title='Average API',
+        yaxis_title='API vidurkis',
         legend_title=None,
         height=280,
         margin=dict(l=5, r=10, t=35, b=5),
@@ -190,8 +188,8 @@ with tab1:
         key="api_dynamics"
     )
     seasonality = row1_col3.radio(
-        "Seasonality",
-        ["Monthly", "Seasonal"],
+        "Sezoniškumas",
+        ["Mėnesiais", "Metų laikais"],
         horizontal=True,
         key="seasonality_filter"
     )
@@ -201,17 +199,17 @@ with tab1:
     seasonalData['Month'] = seasonalData['Date'].dt.month
 
     seasonalData['MonthName'] = (
-        seasonalData['Date'].dt.strftime('%b')
+        seasonalData['Month'].map(dict(enumerate(['Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir', 'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Grd'], 1)))
     )
 
     seasonalData['Season'] = seasonalData['Month'].map({
-        12: 'Winter', 1: 'Winter', 2: 'Winter',
-        3: 'Spring', 4: 'Spring', 5: 'Spring',
-        6: 'Summer', 7: 'Summer', 8: 'Summer',
-        9: 'Autumn', 10: 'Autumn', 11: 'Autumn'
+        12: 'Žiema', 1: 'Žiema', 2: 'Žiema',
+        3: 'Pavasaris', 4: 'Pavasaris', 5: 'Pavasaris',
+        6: 'Vasara', 7: 'Vasara', 8: 'Vasara',
+        9: 'Ruduo', 10: 'Ruduo', 11: 'Ruduo'
     })
 
-    if seasonality == 'Monthly':
+    if seasonality == 'Mėnesiais':
 
         seasonalAPI = (
             seasonalData.groupby(['Month', 'MonthName'])['API']
@@ -227,7 +225,8 @@ with tab1:
             color='API',
             color_continuous_scale='RdYlGn_r',
             text_auto='.1f',
-            title='Average API by month'
+            labels={'MonthName': 'Mėnuo', 'API': 'API vidurkis'},
+            title='API vidurkis pagal mėnesį'
         )
 
     else:
@@ -245,20 +244,21 @@ with tab1:
             color='Season',
             text_auto='.1f',
             category_orders={
-                'Season': ['Winter', 'Spring', 'Summer', 'Autumn']
+                'Season': ['Žiema', 'Pavasaris', 'Vasara', 'Ruduo']
             },
             color_discrete_map={
-                'Winter': '#6495ED',
-                'Spring': '#77B77D',
-                'Summer': '#E8B84A',
-                'Autumn': '#CD853F'
+                'Žiema': '#6495ED',
+                'Pavasaris': '#77B77D',
+                'Vasara': '#E8B84A',
+                'Ruduo': '#CD853F'
             },
-            title='Average API by season'
+            labels={'Season': 'Metų laikas', 'API': 'API vidurkis'},
+            title='API vidurkis pagal metų laiką'
         )
 
     fig.update_layout(
         xaxis_title=None,
-        yaxis_title='Average API',
+        yaxis_title='API vidurkis',
         coloraxis_showscale=False,
         showlegend=False,
         height=230,
@@ -281,7 +281,7 @@ with tab1:
 
     if start_year == end_year:
 
-        row2_col1.info("Select at least two different years.")
+        row2_col1.info("Pasirinkite bent dvejus skirtingus metus.")
 
     else:
 
@@ -296,41 +296,42 @@ with tab1:
         changeData = changeData.dropna()
         changeData = changeData[changeData['Start API'] > 0]
 
-        changeData['Change (%)'] = (
+        changeData['Pokytis (%)'] = (
             (changeData['End API'] - changeData['Start API'])
             / changeData['Start API'] * 100
         )
 
         changeData = changeData.reset_index().sort_values(
-            'Change (%)'
+            'Pokytis (%)'
         )
 
-        changeData['Direction'] = changeData['Change (%)'].apply(
-            lambda x: 'Increase' if x > 0
-            else 'Decrease' if x < 0
-            else 'No change'
+        changeData['Direction'] = changeData['Pokytis (%)'].apply(
+            lambda x: 'Didėjimas' if x > 0
+            else 'Mažėjimas' if x < 0
+            else 'Nepakito'
         )
 
         fig = px.bar(
             changeData,
-            x='Change (%)',
+            x='Pokytis (%)',
             y='City',
             color='Direction',
             orientation='h',
             text_auto='.1f',
             color_discrete_map={
-                'Increase': '#D9534F',
-                'Decrease': '#2E8B57',
-                'No change': '#999999'
+                'Didėjimas': '#D9534F',
+                'Mažėjimas': '#2E8B57',
+                'Nepakito': '#999999'
             },
-            title=f'API change: {start_year}–{end_year}'
+            labels={'City': 'Miestas', 'Direction': 'Kryptis'},
+            title=f'API pokytis: {start_year}–{end_year}'
         )
 
         fig.add_vline(x=0, line_color='gray')
 
         fig.update_layout(
             yaxis_title=None,
-            xaxis_title='Change (%)',
+            xaxis_title='Pokytis (%)',
             showlegend=False,
             height=280,
             margin=dict(l=5, r=10, t=35, b=5)
@@ -359,8 +360,8 @@ with tab1:
     )
 
     heatmapAPI.columns = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        'Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir',
+        'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Grd'
     ]
 
     fig = px.imshow(
@@ -368,8 +369,8 @@ with tab1:
         color_continuous_scale='RdYlGn_r',
         text_auto='.1f',
         aspect='auto',
-        title='Monthly air pollution heatmap',
-        labels=dict(color='API')
+        title='Mėnesinis oro taršos šilumos žemėlapis',
+        labels=dict(x='Mėnuo', y='Metai', color='API')
     )
 
     fig.update_layout(
@@ -391,20 +392,20 @@ with tab1:
 
     selectedVars = ['pm10', 'pm25', 'no2', 'o3', 'so2', 'co']
 
-    pollutantData['Dominant pollutant'] = (
+    pollutantData['Dominuojantis teršalas'] = (
         pollutantData[selectedVars].idxmax(axis=1)
     )
 
     dominantPollutants = (
-        pollutantData.groupby('City')['Dominant pollutant']
+        pollutantData.groupby('City')['Dominuojantis teršalas']
         .value_counts(normalize=True)
         .mul(100)
-        .rename('Share (%)')
+        .rename('Dalis (%)')
         .reset_index()
     )
 
-    dominantPollutants['Dominant pollutant'] = (
-        dominantPollutants['Dominant pollutant'].replace({
+    dominantPollutants['Dominuojantis teršalas'] = (
+        dominantPollutants['Dominuojantis teršalas'].replace({
             'pm25': 'PM2.5',
             'pm10': 'PM10',
             'no2': 'NO2',
@@ -415,31 +416,32 @@ with tab1:
     )
 
     dominantPollutants['Rank'] = (
-        dominantPollutants.groupby('City')['Share (%)']
+        dominantPollutants.groupby('City')['Dalis (%)']
         .rank(method='first', ascending=False)
     )
 
     dominantPollutants['Label'] = dominantPollutants.apply(
-        lambda row: f"{row['Share (%)']:.1f}%"
+        lambda row: f"{row['Dalis (%)']:.1f}%"
         if row['Rank'] <= 2 else '',
         axis=1
     )
 
     fig = px.bar(
         dominantPollutants,
-        x='Share (%)',
+        x='Dalis (%)',
         y='City',
-        color='Dominant pollutant',
+        color='Dominuojantis teršalas',
         text='Label',
         orientation='h',
         barmode='stack',
-        title='Dominant pollutants by city'
+        labels={'City': 'Miestas', 'Label': 'Dalis'},
+        title='Dominuojantys teršalai pagal miestą'
     )
 
     fig.update_traces(textposition='inside')
 
     fig.update_layout(
-        xaxis_title='Share of days (%)',
+        xaxis_title='Dienų dalis (%)',
         yaxis_title=None,
         legend_title=None,
         height=280,
