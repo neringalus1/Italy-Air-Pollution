@@ -4,7 +4,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-st.title("Oro taršos Italijos miestuose analizė ir prognozės")
 st.set_page_config(
     page_title="Oro tarša Italijoje",
     layout="wide"
@@ -23,6 +22,8 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+st.title("Oro taršos Italijos miestuose analizė ir prognozės")
 
 uploaded_files = st.sidebar.file_uploader(
     "Upload dashboard data",
