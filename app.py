@@ -388,10 +388,10 @@ with tab1:
             yaxis_title=None,
             xaxis_title='Pokytis (%)',
             showlegend=False,
-            height=280,
+            height=300,
             paper_bgcolor="#FFFFFF",
             plot_bgcolor="#FFFFFF",
-            margin=dict(l=5, r=10, t=35, b=5)
+            margin=dict(l=15, r=15, t=40, b=65)
         )
 
         row2_col1.plotly_chart(
