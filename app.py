@@ -37,17 +37,10 @@ st.markdown("""
 
 st.title("Oro taršos Italijos miestuose analizė ir prognozės")
 
-uploaded_files = st.sidebar.file_uploader(
-    "Upload dashboard data",
-    type="csv",
-    accept_multiple_files=True
-)
-
-files = {file.name: file for file in uploaded_files}
-
-if "historical_data.csv" not in files:
-    st.info("Please upload dashboard data files")
-    st.stop()
+files = {
+    "historical_data.csv": "historical_data.csv",
+    "api_forecasts.csv": "api_forecasts.csv"
+}
 
 myDataFull = pd.read_csv(
     files["historical_data.csv"],
